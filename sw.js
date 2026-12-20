@@ -1,5 +1,5 @@
 /* Mise en cache pour que l'app marche sans connexion. */
-const CACHE = 'nuit-douce-v1';
+const CACHE = 'nuit-douce-v2';
 const FILES = [
   './',
   './index.html',

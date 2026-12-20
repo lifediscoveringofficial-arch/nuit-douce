@@ -2,9 +2,9 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nuit Douce</title>
-  <meta name="description" content="Sons apaisants, respiration guidée et minuteur de sommeil. Fonctionne hors ligne.">
+  <meta name="description" content="Sons apaisants, respiration guidée, relaxations, réveil doux et journal du sommeil. Fonctionne hors ligne.">
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,9 +20,14 @@
   <div id="app">
     <header class="top">
       <h1>Nuit Douce</h1>
-      <button id="blackoutBtn" class="icon-btn" aria-label="Écran noir" title="Écran noir">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
-      </button>
+      <div class="top-actions">
+        <button id="settingsBtn" class="icon-btn" aria-label="Réglages" title="Réglages">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.3 4.5-.1-2 2-1.6-2-3.4-2.4.9-1.7-1L15.7 3h-4l-.4 2.5-1.7 1-2.4-1-2 3.5 2 1.6v2l-2 1.6 2 3.4 2.4-.9 1.7 1 .4 2.5h4l.4-2.5 1.7-1 2.4.9 2-3.4z"/></svg>
+        </button>
+        <button id="blackoutBtn" class="icon-btn" aria-label="Écran noir" title="Écran noir">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+        </button>
+      </div>
     </header>
 
     <main>
@@ -32,15 +37,17 @@
           <span class="play-icon" aria-hidden="true"></span>
           <span id="playLabel">Lancer les sons</span>
         </button>
-        <p class="hint" id="soundHint">Choisissez un ou plusieurs sons, puis réglez leur volume.</p>
 
+        <h2 class="section-title">Ambiances</h2>
+        <div class="chips scroll-row" id="presets"></div>
+
+        <h2 class="section-title">Mélangez vos sons</h2>
         <div id="mixer" class="mixer"></div>
 
         <div class="card">
-          <div class="row-between">
-            <h2>Volume général</h2>
-          </div>
+          <h2>Volume général</h2>
           <input type="range" id="masterVol" min="0" max="100" value="70" aria-label="Volume général">
+          <label class="switch-row"><span>Variation naturelle<br><span class="hint inline">Les volumes bougent un peu, comme dans la nature</span></span><input type="checkbox" id="variation"></label>
         </div>
 
         <div class="card">
@@ -55,18 +62,23 @@
             <button data-min="45" class="chip">45 min</button>
             <button data-min="60" class="chip">1 h</button>
             <button data-min="90" class="chip">1 h 30</button>
+            <button data-min="120" class="chip">2 h</button>
           </div>
           <p class="hint">Le son baisse doucement pendant les dernières minutes, puis s'arrête.</p>
+        </div>
+
+        <div class="card">
+          <h2>Garder ce mélange</h2>
+          <form id="saveMixForm" class="inline-form" autocomplete="off">
+            <input id="mixName" type="text" maxlength="30" placeholder="Nom du mélange" aria-label="Nom du mélange">
+            <button type="submit" class="chip">Enregistrer</button>
+          </form>
         </div>
       </section>
 
       <!-- RESPIRER -->
       <section id="tab-respirer" class="tab" aria-label="Respiration">
-        <div class="chips" id="breathPatterns">
-          <button data-p="coherence" class="chip active">Cohérence 5-5</button>
-          <button data-p="478" class="chip">4-7-8</button>
-          <button data-p="carre" class="chip">Carrée 4-4-4-4</button>
-        </div>
+        <div class="chips" id="breathPatterns"></div>
         <p class="hint" id="patternDesc"></p>
 
         <div class="breath-stage">
@@ -86,20 +98,110 @@
         </div>
         <div class="row-between breath-controls">
           <label class="switch-label"><input type="checkbox" id="breathSound" checked> Son guide</label>
+          <label class="switch-label"><input type="checkbox" id="breathVoice"> Voix</label>
           <span id="breathLeft" class="muted"></span>
         </div>
         <button id="breathBtn" class="play-btn small">Commencer</button>
       </section>
 
-      <!-- RITUEL -->
-      <section id="tab-rituel" class="tab" aria-label="Rituel du coucher">
+      <!-- RELAXER -->
+      <section id="tab-relaxer" class="tab" aria-label="Relaxations guidées">
+        <p class="hint">Une voix douce vous guide. Fermez les yeux et laissez-vous porter.</p>
+        <div id="relaxNow" class="card now" hidden>
+          <div class="row-between">
+            <h2 id="relaxTitle"></h2>
+            <span id="relaxProgress" class="muted"></span>
+          </div>
+          <p id="relaxLine" class="relax-line"></p>
+          <div class="progress"><div id="relaxBar"></div></div>
+          <button id="relaxStop" class="play-btn small">Arrêter</button>
+        </div>
+        <div id="relaxList" class="relax-list"></div>
+        <div class="card">
+          <label class="switch-row"><span>Sons d'ambiance en fond</span><input type="checkbox" id="relaxBg" checked></label>
+          <h2 class="mt">Vitesse de la voix</h2>
+          <input type="range" id="voiceRate" min="60" max="110" value="85" aria-label="Vitesse de la voix">
+          <p class="hint" id="voiceHint"></p>
+        </div>
+      </section>
+
+      <!-- NUIT -->
+      <section id="tab-nuit" class="tab" aria-label="Nuit">
+        <div class="card hero">
+          <div id="sessionIdle">
+            <button id="sleepBtn" class="play-btn">Je vais dormir</button>
+            <label class="switch-row"><span>Lancer mes sons</span><input type="checkbox" id="sleepSounds" checked></label>
+            <label class="switch-row"><span>Passer en écran noir</span><input type="checkbox" id="sleepDark" checked></label>
+            <p class="hint">L'heure du coucher est notée dans votre journal. Le matin, touchez « Je suis réveillé ».</p>
+          </div>
+          <div id="sessionActive" hidden>
+            <p class="big-line" id="sessionSince"></p>
+            <button id="wakeBtn" class="play-btn">Je suis réveillé</button>
+            <button id="cancelSession" class="link-btn">Annuler cette nuit</button>
+          </div>
+          <div id="sessionRate" hidden>
+            <p class="big-line" id="rateDuration"></p>
+            <p class="hint">Comment avez-vous dormi ?</p>
+            <div class="moons" id="rateMoons"></div>
+            <input id="rateNote" type="text" maxlength="120" placeholder="Une note (rêve, réveil, café tardif…)" aria-label="Note">
+            <button id="rateSave" class="play-btn small">Enregistrer</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h2>Réveil doux</h2>
+            <input type="checkbox" id="alarmOn" aria-label="Activer le réveil doux">
+          </div>
+          <div class="row-between gap">
+            <input type="time" id="alarmTime" value="07:00" aria-label="Heure du réveil">
+            <select id="alarmSound" aria-label="Son du réveil">
+              <option value="carillon">Carillons</option>
+              <option value="musique">Musique douce</option>
+              <option value="oiseaux">Oiseaux du matin</option>
+              <option value="vagues">Vagues</option>
+            </select>
+          </div>
+          <div class="chips mt" id="alarmWin">
+            <button data-min="5" class="chip">Monte en 5 min</button>
+            <button data-min="15" class="chip active">15 min</button>
+            <button data-min="30" class="chip">30 min</button>
+          </div>
+          <p class="hint" id="alarmStatus"></p>
+          <button id="alarmTest" class="link-btn">Écouter 10 secondes</button>
+        </div>
+
+        <div class="card">
+          <h2>Calculateur de cycles</h2>
+          <div class="row-between gap">
+            <span>Je veux me lever à</span>
+            <input type="time" id="calcWake" value="07:00" aria-label="Heure de lever">
+          </div>
+          <div id="calcBed" class="calc"></div>
+          <div class="row-between gap mt">
+            <span>Si je me couche maintenant</span>
+          </div>
+          <div id="calcNow" class="calc"></div>
+          <p class="hint">Un cycle de sommeil dure environ 90 minutes en moyenne, et on compte 15 minutes pour s'endormir. C'est un repère, pas une règle.</p>
+        </div>
+
+        <div class="card">
+          <h2>Rappel du coucher</h2>
+          <div class="row-between gap">
+            <span>Tous les soirs à</span>
+            <input type="time" id="remindTime" value="22:30" aria-label="Heure du rappel">
+          </div>
+          <button id="remindBtn" class="play-btn small">Ajouter à mon calendrier</button>
+          <p class="hint">Crée un rappel quotidien dans le Calendrier de l'iPhone.</p>
+        </div>
+
         <div class="card">
           <div class="row-between">
             <h2>Mon rituel du soir</h2>
             <span id="ritualProgress" class="muted"></span>
           </div>
           <ul id="ritualList" class="ritual"></ul>
-          <form id="ritualForm" class="ritual-form" autocomplete="off">
+          <form id="ritualForm" class="inline-form" autocomplete="off">
             <input id="ritualInput" type="text" maxlength="60" placeholder="Ajouter une étape…" aria-label="Nouvelle étape">
             <button type="submit" class="chip">Ajouter</button>
           </form>
@@ -108,8 +210,33 @@
 
         <div class="card">
           <h2>Vider sa tête</h2>
-          <p class="hint">Écrivez ce qui vous trotte dans la tête pour le retrouver demain. Reste sur ce téléphone.</p>
-          <textarea id="notes" rows="5" placeholder="À faire demain, idées, soucis…"></textarea>
+          <p class="hint">Écrivez ce qui vous trotte dans la tête pour le retrouver demain.</p>
+          <textarea id="notes" rows="4" placeholder="À faire demain, idées, soucis…"></textarea>
+        </div>
+      </section>
+
+      <!-- JOURNAL -->
+      <section id="tab-journal" class="tab" aria-label="Journal du sommeil">
+        <div class="stats" id="stats"></div>
+        <div class="card">
+          <h2>14 dernières nuits</h2>
+          <div id="chart" class="chart"></div>
+        </div>
+        <details class="card">
+          <summary>Ajouter une nuit à la main</summary>
+          <form id="manualForm" class="manual" autocomplete="off">
+            <label>Nuit du <input type="date" id="mDate" required></label>
+            <label>Coucher <input type="time" id="mBed" value="23:00" required></label>
+            <label>Lever <input type="time" id="mWake" value="07:00" required></label>
+            <label>Qualité
+              <select id="mQ"><option value="">—</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+            </label>
+            <button type="submit" class="chip">Ajouter</button>
+          </form>
+        </details>
+        <div class="card">
+          <h2>Mes nuits</h2>
+          <ul id="entries" class="entries"></ul>
         </div>
       </section>
 
@@ -118,16 +245,29 @@
         <div class="card">
           <h2>Luminosité de l'app</h2>
           <input type="range" id="dimmer" min="20" max="100" value="70" aria-label="Luminosité">
+          <label class="switch-row"><span>Teinte rouge</span><input type="checkbox" id="redMode"></label>
+          <label class="switch-row"><span>Garder l'écran allumé</span><input type="checkbox" id="wakeLock"></label>
+          <label class="switch-row"><span>Écran noir automatique après 1 min</span><input type="checkbox" id="autoDark"></label>
+          <p class="hint" id="wakeHint">Sur iPhone, le son s'arrête souvent quand l'écran se verrouille. Gardez l'écran allumé, le téléphone branché, et laissez l'écran noir faire le reste.</p>
         </div>
         <div class="card">
-          <label class="switch-row"><span>Teinte rouge (plus douce la nuit)</span><input type="checkbox" id="redMode"></label>
-          <label class="switch-row"><span>Garder l'écran allumé</span><input type="checkbox" id="wakeLock"></label>
-          <p class="hint" id="wakeHint">Sur iPhone, le son s'arrête souvent quand l'écran se verrouille. Gardez l'écran allumé et utilisez l'écran noir (lune en haut) pour que le son continue.</p>
+          <h2>Voix des relaxations</h2>
+          <select id="voiceSelect" aria-label="Voix"></select>
+          <p class="hint">Les voix viennent de votre téléphone. Sur iPhone, vous pouvez en télécharger de plus naturelles dans Réglages, Accessibilité, Contenu énoncé, Voix.</p>
+        </div>
+        <div class="card">
+          <h2>Mes données</h2>
+          <p class="hint">Tout reste sur ce téléphone. Gardez une copie si vous changez d'appareil.</p>
+          <div class="chips">
+            <button id="exportBtn" class="chip">Exporter</button>
+            <label class="chip file-chip">Importer<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+            <button id="resetBtn" class="chip danger">Tout effacer</button>
+          </div>
+          <p class="hint" id="dataMsg"></p>
         </div>
         <div class="card">
           <h2>Installer sur l'iPhone</h2>
-          <p class="hint">Dans Safari, touchez le bouton Partager, puis « Sur l'écran d'accueil ». L'app s'ouvre alors en plein écran et marche sans connexion.</p>
-          <p class="hint">Pensez aussi à désactiver le mode silencieux si vous n'entendez rien.</p>
+          <p class="hint">Dans Safari, touchez Partager, puis « Sur l'écran d'accueil ». L'app s'ouvre en plein écran et marche sans connexion. Si vous n'entendez rien, vérifiez le mode silencieux.</p>
         </div>
         <p class="hint center">Nuit Douce · aucune donnée envoyée, tout reste sur votre appareil.</p>
       </section>
@@ -142,21 +282,29 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>
         Respirer
       </button>
-      <button class="tab-btn" data-tab="rituel" role="tab">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" fill="currentColor"/></svg>
-        Rituel
+      <button class="tab-btn" data-tab="relaxer" role="tab">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 0 0-4 4v4a4 4 0 0 0 8 0V7a4 4 0 0 0-4-4zm-7 8a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9h-2a5 5 0 0 1-10 0H5z" fill="currentColor"/></svg>
+        Relaxer
       </button>
-      <button class="tab-btn" data-tab="reglages" role="tab">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.3 4.5-.1-2 2-1.6-2-3.4-2.4.9-1.7-1L15.7 3h-4l-.4 2.5-1.7 1-2.4-1-2 3.5 2 1.6v2l-2 1.6 2 3.4 2.4-.9 1.7 1 .4 2.5h4l.4-2.5 1.7-1 2.4.9 2-3.4z" fill="currentColor"/></svg>
-        Réglages
+      <button class="tab-btn" data-tab="nuit" role="tab">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" fill="currentColor"/></svg>
+        Nuit
+      </button>
+      <button class="tab-btn" data-tab="journal" role="tab">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z" fill="currentColor"/></svg>
+        Journal
       </button>
     </nav>
   </div>
 
   <div id="blackout" class="blackout" hidden>
     <div id="blackoutClock" class="blackout-clock"></div>
+    <div id="blackoutAlarm" class="blackout-hint"></div>
+    <button id="alarmStop" class="alarm-stop" hidden>Arrêter le réveil</button>
     <div class="blackout-hint">Touchez deux fois pour revenir</div>
   </div>
+
+  <div id="toast" class="toast" hidden></div>
 
   <script src="app.js"></script>
 </body>

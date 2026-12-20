@@ -1,7 +1,7 @@
 {
   "name": "Nuit Douce",
   "short_name": "Nuit Douce",
-  "description": "Sons apaisants, respiration guidée et minuteur de sommeil.",
+  "description": "Sons apaisants, respiration guidée, relaxations, réveil doux et journal du sommeil.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
